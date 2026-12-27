@@ -19,9 +19,8 @@ public:
     virtual void fire(const klend_ario::AlarmTrigger &trigger) = 0;
 };
 
-// The best notifier this build has: libnotify when it was compiled in AND can
-// initialise, else a log line so the engine still runs where no notification
-// daemon exists.
+// The best notifier of the platform, DEFINED BY THE PLATFORM REPOSITORY; it
+// falls back to makeLogNotifier() where no notification service exists.
 std::unique_ptr<Notifier> makeNotifier();
 
 // The log notifier, forced: for a headless machine, a service, or a test that

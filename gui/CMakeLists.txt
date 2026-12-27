@@ -7,8 +7,8 @@
 #                      the draw-op scene. No Vulkan, no window, no OS graphics.
 #                      Always built, always tested, on any machine.
 #
-#   klend_ario_gui     the WINDOW half — vk_canvas_wayland + app_shell_wayland,
-#                      the scene-to-Canvas adapter and the capture tool. Gated on
+#   klend_ario_window  the WINDOW half: the view on app_shell and the
+#                      scene-to-Canvas adapter. Gated on
 #                      KLEND_BUILD_GUI because it needs the Vulkan SDK, the
 #                      Slang compiler and the Wayland/xkb development packages.
 #
@@ -47,11 +47,7 @@ endif()
 #   vk_canvas_wayland                   the Wayland window
 #   app_shell / app_shell_wayland       the Host/AppView seam and paths
 # ---------------------------------------------------------------------------
-if(KLEND_BUILD_GUI AND NOT KLEND_GLUE_LINUX_DIR)
-    message(WARNING "KLEND_BUILD_GUI is ON but KLEND_GLUE_LINUX_DIR is empty: the Wayland glue lives in the platform "
-                    "repository (or test_VulkanCanvas/glue/linux); the window half is NOT built.")
-endif()
-if(KLEND_BUILD_GUI AND KLEND_GLUE_LINUX_DIR)
+if(KLEND_BUILD_GUI)
     # VK_CANVAS_DIR / FONT_ENGINE_DIR: the bundled submodules, defined in the root CMakeLists.txt.
 
     # What this application tells its shell. The state dir stays "beside the
@@ -64,14 +60,6 @@ if(KLEND_BUILD_GUI AND KLEND_GLUE_LINUX_DIR)
 
     add_subdirectory(${VK_CANVAS_DIR} ${CMAKE_BINARY_DIR}/vk_canvas_build)
     add_subdirectory(${VK_CANVAS_DIR}/app_shell ${CMAKE_BINARY_DIR}/app_shell_build)
-
-    if(WIN32 OR ANDROID)
-        message(FATAL_ERROR
-            "klend_ario_gui is Linux/Wayland first (desktop-first, AGENTS.md §2.9). "
-            "WIN32/ANDROID need their own host wiring before this can build.")
-    endif()
-    add_subdirectory(${KLEND_GLUE_LINUX_DIR} ${CMAKE_BINARY_DIR}/vk_canvas_linux_build)   # vk_canvas_wayland, app_shell_wayland
-    # (vk_canvas_capture, the headless screenshot runner, is dev tooling: test_Klendario builds it.)
 
     # The UI text-size floor, computed from the faces this app actually ships
     # (one). The consolidated app_shell no longer consumes the generated header;
@@ -108,47 +96,24 @@ if(KLEND_BUILD_GUI AND KLEND_GLUE_LINUX_DIR)
         composite_vert composite_frag
         overlay_vert overlay_frag image_vert image_frag shape_vert shape_frag)
 
-    # -----------------------------------------------------------------------
-    # klend_ario_gui — the weekly view window.
-    # -----------------------------------------------------------------------
-    add_executable(klend_ario_gui
-        src/gui_main.cc
+    # The window half as a library. The program (entry point, window system, assets beside the executable)
+    # belongs to each platform repository.
+    add_library(klend_ario_window STATIC
         src/week_view.cc
         src/scene_render.cc
         src/stb_write_impl.cc)
-
-    target_link_libraries(klend_ario_gui PRIVATE
+    target_include_directories(klend_ario_window PUBLIC src ${CMAKE_BINARY_DIR}/generated)
+    target_link_libraries(klend_ario_window PUBLIC
         klend_ario_view
         klend_ario_core
         app_shell
-        app_shell_wayland
         vk_canvas_engine
         vk_canvas_text
-        vk_canvas_ui
-        vk_canvas_wayland)
-
+        vk_canvas_ui)
     # stb_image_write.h (F12 screenshot) comes from the canvas repo's img_decode_kit.
-    target_include_directories(klend_ario_gui PRIVATE ${CMAKE_BINARY_DIR}/generated
-        ${VK_CANVAS_DIR}/first_party/img_decode_kit)
-    target_compile_definitions(klend_ario_gui PRIVATE KLEND_ARIO_VERSION="${PROJECT_VERSION}")
-    target_compile_options(klend_ario_gui PRIVATE -Wall)
-    add_dependencies(klend_ario_gui compile_font_shaders compile_font_compute_shaders compile_canvas_shaders generate_ui_min_text_size)
-
-    # Fonts and shaders beside the executable. A custom target rather than
-    # install rules: the build tree has to be runnable, which is how this app
-    # has been exercised from the start. Both executables in this directory
-    # depend on it, so either one can be built on its own.
-    add_custom_target(klend_ario_gui_assets ALL
-        COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:klend_ario_gui>/assets
-        COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:klend_ario_gui>/fonts
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-                ${CMAKE_BINARY_DIR}/assets $<TARGET_FILE_DIR:klend_ario_gui>/assets
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-                ${PROJECT_SOURCE_DIR}/assets/fonts/ui $<TARGET_FILE_DIR:klend_ario_gui>/fonts/ui
-        COMMENT "Copying fonts and shaders next to klend_ario_gui")
-    add_dependencies(klend_ario_gui_assets compile_font_shaders compile_font_compute_shaders compile_canvas_shaders)
-    add_dependencies(klend_ario_gui klend_ario_gui_assets)
-
-    # klend_ario_capture and klend_ario_edit_bench (dev tooling / benchmark) now live in
-    # the sibling repository test_Klendario, which builds them against these targets.
+    target_include_directories(klend_ario_window PRIVATE ${VK_CANVAS_DIR}/first_party/img_decode_kit)
+    target_compile_definitions(klend_ario_window PRIVATE KLEND_ARIO_VERSION="${PROJECT_VERSION}")
+    target_compile_options(klend_ario_window PRIVATE -Wall)
+    add_dependencies(klend_ario_window compile_font_shaders compile_font_compute_shaders compile_canvas_shaders
+        generate_ui_min_text_size)
 endif()

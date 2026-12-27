@@ -8,7 +8,6 @@ set(VK_CANVAS_DIR   "${CMAKE_CURRENT_LIST_DIR}/libs/firstparty/src_VulkanCanvas"
 set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VulkanCanvas)")
 # The Wayland window glue is per platform and is NOT in this repository: a platform repo (or test_Klendario, which
 # defaults it to test_VulkanCanvas/glue/linux) says where its copy is. Empty = the window half is not built.
-set(KLEND_GLUE_LINUX_DIR "" CACHE PATH "Linux Wayland glue dir (vk_canvas_wayland, app_shell_wayland)")
 
 # ---------------------------------------------------------------------------
 # C++17 with no compiler extensions, matching the rest of this workspace.

@@ -49,7 +49,7 @@ endif()
 # ---------------------------------------------------------------------------
 if(KLEND_BUILD_GUI AND NOT KLEND_GLUE_LINUX_DIR)
     message(WARNING "KLEND_BUILD_GUI is ON but KLEND_GLUE_LINUX_DIR is empty: the Wayland glue lives in the platform "
-                    "repository (or test_VkCanvasLbLaw/glue/linux); the window half is NOT built.")
+                    "repository (or test_VulkanCanvas/glue/linux); the window half is NOT built.")
 endif()
 if(KLEND_BUILD_GUI AND KLEND_GLUE_LINUX_DIR)
     # VK_CANVAS_DIR / FONT_ENGINE_DIR: the bundled submodules, defined in the root CMakeLists.txt.

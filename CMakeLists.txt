@@ -4,10 +4,10 @@ project(klend_ario VERSION 0.1.0 LANGUAGES C CXX)
 # ---- Bundled first-party library (submodule, named like its repository): the Vulkan canvas framework, used only
 # by the weekly view window (gui/). It nests src_VulkanFontEngine (git submodule update --init --recursive).
 # Override with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=...
-set(VK_CANVAS_DIR   "${CMAKE_CURRENT_LIST_DIR}/libs/firstparty/src_VkCanvasLbLaw" CACHE PATH "src_VkCanvasLbLaw (submodule)")
-set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VkCanvasLbLaw)")
+set(VK_CANVAS_DIR   "${CMAKE_CURRENT_LIST_DIR}/libs/firstparty/src_VulkanCanvas" CACHE PATH "src_VulkanCanvas (submodule)")
+set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VulkanCanvas)")
 # The Wayland window glue is per platform and is NOT in this repository: a platform repo (or test_Klendario, which
-# defaults it to test_VkCanvasLbLaw/glue/linux) says where its copy is. Empty = the window half is not built.
+# defaults it to test_VulkanCanvas/glue/linux) says where its copy is. Empty = the window half is not built.
 set(KLEND_GLUE_LINUX_DIR "" CACHE PATH "Linux Wayland glue dir (vk_canvas_wayland, app_shell_wayland)")
 
 # ---------------------------------------------------------------------------
